@@ -22,7 +22,8 @@ Then open <http://localhost:8000>. No `npm install` or build step is needed.
 index.html            the page (layout and placeholders)
 styles.css            the look: colours, fonts, layout
 shared/
-  data/churches.json  ALL content: churches, Mass schedule, history, photos, sources
+  data/churches.json  churches, weekly Mass schedule, history, photos, sources
+  data/calendar.json  dated celebrations of the whole pastoral zone
   i18n/nl.json, fr.json   interface texts in Dutch and French
   js/                 the logic, shared by all styles (see below)
   css/base.css        reset, accessibility helpers, lightbox
@@ -41,6 +42,7 @@ tests/                automated tests: npm test
 | Module | Job |
 |---|---|
 | `schedule.js` | Turns "every Sunday 10:45" + exceptions into real dates (pure logic, tested) |
+| `calendar.js` | Combines the zone calendar with the weekly schedule (pure logic, tested) |
 | `ics.js` | Builds `.ics` calendar files (the standard every calendar app understands) |
 | `i18n.js` | Language detection and switching (`data-i18n="key"` in the HTML) |
 | `theme.js` | Light/dark toggle |
@@ -50,7 +52,17 @@ tests/                automated tests: npm test
 
 ## Editing content
 
-**Changing the Mass schedule:** edit `schedule` in `shared/data/churches.json`.
+**A new zone calendar:** add its celebrations to `shared/data/calendar.json` and move `from` and `until` along.
+
+```jsonc
+{ "date": "2027-02-06", "day": "zaterdag", "time": "16:00", "place": "herfelingen", "type": "kinderzegen" }
+```
+
+- `day` is the weekday as written in the parish document; a test checks that it matches `date`.
+- `place` is a church id from `churches.json` or a name under `places`; leave it out while the place is unknown.
+- `type` is only needed when it is not a Mass; `feast` gives a Mass its own name (`kerstmis`, `nieuwjaar`…). A new value needs a text in `nl.json` and `fr.json`.
+
+**Changing the weekly Mass schedule:** edit `schedule` in `shared/data/churches.json`. If Herfelingen skips a Sunday, add a `cancel` exception there; a test fails when a Sunday is missing from the calendar.
 
 ```jsonc
 "weekly": [
@@ -64,7 +76,7 @@ tests/                automated tests: npm test
 ]
 ```
 
-**Adding another church:** the 11 nearby churches are already in `churches.json` with a Kerknet link. To give one its own page, add `coords`, `address`, `schedule`, `history` and so on, as for Herfelingen. Then copy `index.html` (for example to `herne.html`) and set `<body data-church="herne">`.
+**Adding another church:** the 7 other places of the zone calendar are already in `churches.json` with a Kerknet link. To give one its own page, add `coords`, `address`, `schedule`, `history` and so on, as for Herfelingen. Then copy `index.html` (for example to `herne.html`) and set `<body data-church="herne">`.
 
 **Adding a new text:** add the key to **both** `nl.json` and `fr.json`, then use `data-i18n="your.key"` in the HTML.
 
@@ -89,6 +101,6 @@ The site is published from the `main` branch (root folder). Every push to `main`
 ## Sources & credits
 
 - History: [Inventaris Onroerend Erfgoed 39639](https://inventaris.onroerenderfgoed.be/erfgoedobjecten/39639), [Wikipedia – Sint-Niklaaskerk (Herfelingen)](https://nl.wikipedia.org/wiki/Sint-Niklaaskerk_(Herfelingen)), [Wikipedia – Herfelingen](https://nl.wikipedia.org/wiki/Herfelingen)
-- Mass times and nearby churches: [Kerknet](https://www.kerknet.be/kerk/sint-niklaas-kerk-herfelingen)
+- Mass times: the calendar of the pastoral zone Bever-Galmaarden-Herne; church links: [Kerknet](https://www.kerknet.be/pastorale-zone-bever-galmaarden-herne/contact)
 - Photos: Wikimedia Commons, by Hilke Arijs (CC BY-SA 4.0), Funkyxian and David Edgar (CC BY-SA 3.0), and Vlaamse Gemeenschap / Onroerend Erfgoed (CC BY 4.0). Each photo's caption links to its author and licence.
 - Fonts: EB Garamond and Source Sans 3 (SIL Open Font License)

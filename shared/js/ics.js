@@ -117,7 +117,8 @@ export function seriesIcs(church, { firstDates, titleFor, calendarName }) {
     }),
   );
   const extras = exceptions
-    .filter((ex) => !ex.cancel)
+    .filter((ex) => !ex.cancel && !weekly.some((rule) => rule.weekday === weekdayOf(ex.date)
+      && rule.time === ex.time && rule.type === (ex.type ?? 'eucharist')))
     .map((ex) =>
       vevent({
         uid: `${church.id}-${localStamp(ex.date, ex.time)}@parochie-herfelingen`,

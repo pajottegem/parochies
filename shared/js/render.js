@@ -5,6 +5,7 @@
 import { h, icon, fill } from './dom.js';
 import { t, pick, locale } from './i18n.js';
 import { upcoming, nowInZone, daysBetween } from './schedule.js';
+import { scheduleFor, zoneCelebrations, isSpecial } from './calendar.js';
 import { singleEventIcs, seriesIcs, download } from './ics.js';
 import { openLightbox } from './gallery.js';
 
@@ -27,7 +28,9 @@ function relativeDay(iso, today) {
 }
 
 const capitalize = (s) => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
-const titleFor = (church, item) => `${t(`type.${item.type}`)} – ${pick(church.name)} ${church.place}`;
+/** "Kerstmis", "Kinderzegen" or simply "Eucharistieviering". */
+const nameOf = (item) => (item.feast ? t(`feast.${item.feast}`) : t(`type.${item.type}`));
+const titleFor = (church, item) => `${nameOf(item)} – ${pick(church.name)} ${pick(church.place)}`;
 
 // ---------- Celebrations ----------
 
@@ -36,6 +39,7 @@ function renderNextMass(church, items, today) {
   if (!next) return h('p', { class: 'next-mass' }, t('masses.empty'));
   return h('p', { class: `next-mass${next.isToday ? ' next-mass--today' : ''}` },
     h('span', { class: 'next-mass__label' }, t('hero.next')),
+    isSpecial(next) && h('span', { class: 'next-mass__name' }, nameOf(next)),
     h('time', { class: 'next-mass__when', datetime: `${next.date}T${next.time}` },
       `${capitalize(longDate(next.date))} · ${next.time}`),
     h('span', { class: 'next-mass__rel' }, capitalize(relativeDay(next.date, today))),
@@ -58,7 +62,8 @@ function renderUpcoming(church, items, today) {
   if (!items.length) return h('p', { class: 'empty' }, t('masses.empty'));
   return h('ol', { class: 'masses' },
     items.slice(0, 6).map((item) => {
-      const classes = ['mass', item.isToday && 'mass--today', item.cancelled && 'mass--cancelled'];
+      const classes = ['mass', isSpecial(item) && 'mass--special', item.isToday && 'mass--today',
+        item.cancelled && 'mass--cancelled'];
       return h('li', { class: classes.filter(Boolean).join(' ') },
         h('time', { class: 'mass__date', datetime: `${item.date}T${item.time}` },
           h('span', { class: 'mass__weekday' }, format(item.date, { weekday: 'short' })),
@@ -67,11 +72,12 @@ function renderUpcoming(church, items, today) {
         ),
         h('div', { class: 'mass__body' },
           h('p', { class: 'mass__title' },
-            item.cancelled ? t('masses.cancelled') : t(`type.${item.type}`),
+            item.cancelled ? t('masses.cancelled') : nameOf(item),
             item.isToday && h('span', { class: 'badge' }, t('masses.today')),
           ),
           h('p', { class: 'mass__meta' },
-            icon('clock'), ` ${item.time} · ${capitalize(relativeDay(item.date, today))}`),
+            icon('clock'), ` ${item.time} · ${capitalize(relativeDay(item.date, today))}`,
+            item.feast && ` · ${t(`type.${item.type}`)}`),
           item.note && h('p', { class: 'mass__note' }, pick(item.note)),
         ),
         !item.cancelled && h('button', {
@@ -96,8 +102,53 @@ function subscribe(church, items) {
   download(`${church.id}-vieringen.ics`, seriesIcs(church, {
     firstDates,
     titleFor: (item) => titleFor(church, item),
-    calendarName: `${pick(church.name)} ${church.place}`,
+    calendarName: `${pick(church.name)} ${pick(church.place)}`,
   }));
+}
+
+// ---------- Zone calendar ----------
+
+function placeName(data, id) {
+  if (!id) return t('zone.placeUnknown');
+  return pick(data.churches.find((c) => c.id === id)?.place ?? data.calendar.places[id]);
+}
+
+/** Celebrations of the whole zone, grouped per day. */
+function renderDays(data, items, currentId) {
+  const days = [...new Set(items.map((item) => item.date))];
+  return h('ol', { class: 'zone__days' },
+    days.map((date) => {
+      const ofDay = items.filter((item) => item.date === date);
+      return h('li', { class: 'zone__day' },
+        h('h4', { class: 'zone__date' },
+          h('time', { datetime: date }, capitalize(longDate(date))),
+          ofDay[0].isToday && h('span', { class: 'badge' }, t('masses.today')),
+        ),
+        h('ul', { class: 'zone__list' },
+          ofDay.map((item) => h('li', { class: `zone__item${item.place === currentId ? ' zone__item--here' : ''}` },
+            h('time', { class: 'zone__time', datetime: `${item.date}T${item.time}` }, item.time),
+            h('span', { class: 'zone__place' }, placeName(data, item.place)),
+            isSpecial(item) && h('span', { class: 'zone__name' }, nameOf(item)),
+          )),
+        ),
+      );
+    }),
+  );
+}
+
+function renderZone(data, currentId, now) {
+  const { week, all } = zoneCelebrations(data.calendar, now);
+  if (!all.length) {
+    return h('p', { class: 'zone__empty' }, `${t('zone.pending')} `,
+      h('a', { href: data.parish.zoneUrl, target: '_blank', rel: 'noopener' }, t('area.more'), ' ', icon('external')));
+  }
+  return h('div', {},
+    week.length ? renderDays(data, week, currentId) : h('p', { class: 'zone__empty' }, t('masses.empty')),
+    h('details', { class: 'zone__all' },
+      h('summary', {}, t('zone.all', { date: format(data.calendar.until, { day: 'numeric', month: 'long' }) })),
+      renderDays(data, all, currentId),
+    ),
+  );
 }
 
 // ---------- History ----------
@@ -218,7 +269,7 @@ function renderArea(data, currentId) {
       .map((church) =>
         h('li', {},
           h('a', { class: 'area__link', href: church.kerknet, target: '_blank', rel: 'noopener' },
-            h('span', { class: 'area__place' }, church.place),
+            h('span', { class: 'area__place' }, pick(church.place)),
             h('span', { class: 'area__name' }, pick(church.name)),
             h('span', { class: 'area__more' }, t('area.more'), ' ', icon('arrow')),
           ),
@@ -229,13 +280,16 @@ function renderArea(data, currentId) {
 
 // ---------- Everything together ----------
 
-export function renderPage(data, church) {
+export function renderPage(data, base) {
+  // The regular weekly Mass plus this church's dated entries from the zone calendar.
+  const church = { ...base, schedule: scheduleFor(base, data.calendar) };
   const now = nowInZone(church.schedule.timezone);
   const items = upcoming(church.schedule, { now });
 
   fill('next-mass', () => renderNextMass(church, items, now.date));
   fill('weekly', () => renderWeekly(church));
   fill('upcoming', () => renderUpcoming(church, items, now.date));
+  fill('zone', () => renderZone(data, church.id, now));
   fill('facts', () => renderFacts(church));
   fill('timeline', () => renderTimeline(church, data));
   fill('village', () => document.createTextNode(pick(church.village)));

@@ -49,6 +49,8 @@ export function addMinutes(time, minutes) {
  *   - cancel a regular celebration: { "date": "2026-11-01", "cancel": true, "note": {...} }
  *     (add "time" to cancel only the celebration at that time)
  *   - add an extra celebration:      { "date": "2026-12-24", "time": "23:00", "type": "eucharist" }
+ * An extra celebration at the same date and time as a weekly one is not added
+ * twice: its details (feast, type, note) are copied onto the weekly one.
  */
 export function upcoming(schedule, { now = nowInZone(schedule.timezone), days = 42 } = {}) {
   const items = [];
@@ -71,7 +73,10 @@ export function upcoming(schedule, { now = nowInZone(schedule.timezone), days = 
         }
       }
     } else {
-      items.push({ durationMinutes: 60, type: 'eucharist', ...ex });
+      // Only weekly items have a weekday, so two dated entries are never merged.
+      const regular = items.find((item) => item.weekday !== undefined && item.date === ex.date && item.time === ex.time);
+      if (regular) Object.assign(regular, ex);
+      else items.push({ durationMinutes: 60, type: 'eucharist', ...ex });
     }
   }
 

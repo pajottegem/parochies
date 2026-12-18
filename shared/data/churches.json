@@ -3,7 +3,8 @@
     "name": { "nl": "Parochie Sint-Niklaas Herfelingen", "fr": "Paroisse Saint-Nicolas d'Herfelingen" },
     "zone": { "nl": "Pastorale zone Bever-Galmaarden-Herne", "fr": "Zone pastorale Biévène-Gammerages-Herne" },
     "address": "Molenstraat 1, 1540 Herfelingen",
-    "contactUrl": "https://www.kerknet.be/parochie-st-niklaas-herfelingen/contact"
+    "contactUrl": "https://www.kerknet.be/parochie-st-niklaas-herfelingen/contact",
+    "zoneUrl": "https://www.kerknet.be/pastorale-zone-bever-galmaarden-herne/contact"
   },
 
   "churches": [
@@ -155,17 +156,13 @@
       ]
     },
 
-    { "id": "herne",     "name": { "nl": "Sint-Petrus-en-Pauluskerk", "fr": "Église Saints-Pierre-et-Paul" }, "place": "Herne",     "kerknet": "https://www.kerknet.be/kerk/sint-petrus-en-paulus-kerk-herne" },
-    { "id": "kester",    "name": { "nl": "Sint-Martinuskerk", "fr": "Église Saint-Martin" },                  "place": "Kester",    "kerknet": "https://www.kerknet.be/kerk/sint-martinus-kerk-kester" },
-    { "id": "kokejane",  "name": { "nl": "Onze-Lieve-Vrouwkerk", "fr": "Église Notre-Dame" },                  "place": "Kokejane",  "kerknet": "https://www.kerknet.be/kerk/o-l-vrouw-kerk-kokejane" },
-    { "id": "heikruis",  "name": { "nl": "Sint-Bernarduskerk", "fr": "Église Saint-Bernard" },                 "place": "Heikruis",  "kerknet": "https://www.kerknet.be/kerk/sint-bernardus-kerk-heikruis" },
-    { "id": "oetingen",  "name": { "nl": "Sint-Ursmaruskerk", "fr": "Église Saint-Ursmer" },                   "place": "Oetingen",  "kerknet": "https://www.kerknet.be/kerk/sint-ursmarus-kerk-oetingen" },
-    { "id": "bogaarden", "name": { "nl": "Sint-Theodarduskerk", "fr": "Église Saint-Théodard" },               "place": "Bogaarden", "kerknet": "https://www.kerknet.be/kerk/sint-theodardus-kerk-bogaarden" },
-    { "id": "bellingen", "name": { "nl": "Onze-Lieve-Vrouwkerk", "fr": "Église Notre-Dame" },                  "place": "Bellingen", "kerknet": "https://www.kerknet.be/kerk/o-l-vrouw-kerk-bellingen" },
-    { "id": "pepingen",  "name": { "nl": "Sint-Martinuskerk", "fr": "Église Saint-Martin" },                  "place": "Pepingen",  "kerknet": "https://www.kerknet.be/kerk/sint-martinus-kerk-pepingen" },
-    { "id": "leerbeek",  "name": { "nl": "Sint-Pieterskerk", "fr": "Église Saint-Pierre" },                    "place": "Leerbeek",  "kerknet": "https://www.kerknet.be/kerk/sint-pieter-kerk-leerbeek" },
-    { "id": "gooik",     "name": { "nl": "O.-L.-Vrouw van Goede Bijstand", "fr": "Notre-Dame de Bon Secours" }, "place": "Gooik",   "kerknet": "https://www.kerknet.be/kerk/o-l-vrouw-van-goede-bijstand-kerk-gooik" },
-    { "id": "lieferinge","name": { "nl": "O.-L.-Vrouw-Lichtmiskerk", "fr": "Église Notre-Dame de la Chandeleur" }, "place": "Lieferinge", "kerknet": "https://www.kerknet.be/kerk/o-l-vrouw-lichtmis-ninove-lieferinge" }
+    {"id": "herne", "name": {"nl": "Sint-Petrus-en-Pauluskerk", "fr": "Église Saints-Pierre-et-Paul"}, "place": "Herne", "kerknet": "https://www.kerknet.be/kerk/sint-petrus-en-paulus-kerk-herne"},
+    {"id": "sint-pieters-kapelle", "name": {"nl": "Sint-Pieterskerk", "fr": "Église Saint-Pierre"}, "place": {"nl": "Sint-Pieters-Kapelle", "fr": "Saint-Pierre-Capelle"}, "kerknet": "https://www.kerknet.be/kerk/sint-pieter-kerk-sint-pieters-kapelle"},
+    {"id": "tollembeek", "name": {"nl": "Sint-Martinuskerk", "fr": "Église Saint-Martin"}, "place": "Tollembeek", "kerknet": "https://www.kerknet.be/kerk/sint-martinus-kerk-tollembeek"},
+    {"id": "vollezele", "name": {"nl": "Sint-Pauluskerk", "fr": "Église Saint-Paul"}, "place": "Vollezele", "kerknet": "https://www.kerknet.be/kerk/sint-paulus-kerk-vollezele"},
+    {"id": "galmaarden", "name": {"nl": "Sint-Pieterskerk", "fr": "Église Saint-Pierre"}, "place": {"nl": "Galmaarden", "fr": "Gammerages"}, "kerknet": "https://www.kerknet.be/parochie-st-pieter-galmaarden/vieringen"},
+    {"id": "bever", "name": {"nl": "Sint-Martinuskerk", "fr": "Église Saint-Martin"}, "place": {"nl": "Bever", "fr": "Biévène"}, "kerknet": "https://www.kerknet.be/kerk/sint-martinus-kerk-bever"},
+    {"id": "akrenbos", "name": {"nl": "Sint-Gereonkerk", "fr": "Église Saint-Géréon"}, "place": "Akrenbos", "kerknet": "https://www.kerknet.be/kerk/sint-gereon-kerk-akrenbos"}
   ],
 
   "sources": {

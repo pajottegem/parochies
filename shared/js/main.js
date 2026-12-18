@@ -7,7 +7,9 @@ import { detectLanguage, loadLanguage, applyTranslations } from './i18n.js';
 import { initTheme, refreshThemeButtons } from './theme.js';
 import { renderPage } from './render.js';
 
-const data = await (await fetch(new URL('../data/churches.json', import.meta.url))).json();
+const load = async (file) => (await fetch(new URL(`../data/${file}`, import.meta.url))).json();
+const data = await load('churches.json');
+data.calendar = await load('calendar.json');
 const church = data.churches.find((c) => c.id === (document.body.dataset.church ?? 'herfelingen'));
 
 async function setLanguage(code) {
