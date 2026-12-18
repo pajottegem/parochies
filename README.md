@@ -1,10 +1,10 @@
 # Parochie Sint-Niklaas Herfelingen
 
-A training project: a website for the Sint-Niklaaskerk in Herfelingen (Pajottegem), showing Mass times, the history of the church and village, photos, a map and nearby churches. It is available in Dutch and French, with light and dark mode.
+A training project: a website for the Sint-Niklaaskerk in Herfelingen (Pajottegem), showing Mass times in Herfelingen and across the pastoral zone, the history of the church and village, photos, a map and nearby churches. It is available in Dutch and French, with light and dark mode.
 
 The chosen design is the **warm & traditional** style: parchment, burgundy and gold, serif headings, and an arched window frame. Two alternative designs (*modern* and *bold*) are kept on the `feature/parish-website` branch.
 
-**Live site:** <https://wimsuenens.github.io/klodjan/>
+**Live site:** <https://pajottegem.github.io/parochies/>
 
 ## Run it
 
@@ -25,7 +25,7 @@ shared/
   data/churches.json  churches, weekly Mass schedule, history, photos, sources
   data/calendar.json  dated celebrations of the whole pastoral zone
   i18n/nl.json, fr.json   interface texts in Dutch and French
-  js/                 the logic, shared by all styles (see below)
+  js/                 the logic (see below)
   css/base.css        reset, accessibility helpers, lightbox
   fonts/              self-hosted fonts (no Google tracking, GDPR-friendly)
   img/                photos from Wikimedia Commons (WebP)
@@ -35,7 +35,7 @@ tests/                automated tests: npm test
 ### How a page works
 
 1. `index.html` contains empty placeholders like `<div data-slot="upcoming"></div>`.
-2. `shared/js/main.js` loads `churches.json` and the language file.
+2. `shared/js/main.js` loads `churches.json`, `calendar.json` and the language file.
 3. `render.js` builds the content and puts it into each `data-slot`.
 4. `styles.css` decides how it looks.
 
